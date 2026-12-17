@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NoMissileIndicators.Tracking;
 using HarmonyLib;
+using NuclearOption.PhysicalHUD;
 using UnityEngine;
 using UnityEngine.UI;
 using NumericsVector2 = System.Numerics.Vector2;
@@ -55,7 +56,7 @@ internal sealed class IncomingMissileArrows
         var shown = 0;
         var camera = SceneSingleton<CameraStateManager>.i?.mainCamera;
         var aircraft = hud.aircraft;
-        if (_settings.ShowMissileArrows.Value && aircraft != null && !aircraft.disabled && camera != null &&
+        if (_settings.ShowMissileArrows.Value && aircraft != null && !aircraft.disabled && camera != null && !HudHidden() &&
             aircraft.GetMissileWarningSystem() is { } warning)
         {
             var halfScreen = new NumericsVector2(Screen.width * 0.5f, Screen.height * 0.5f);
@@ -167,6 +168,17 @@ internal sealed class IncomingMissileArrows
 
         position = track.GetPosition();
         return track.Observed() ? TrackState.Live : TrackState.Stale;
+    }
+
+    /// <summary>
+    /// The pause menu's Hide HUD button disables <c>PhysicalHUDRoot</c> (<c>LeaderboardMenu.OnHideHUDClicked</c>), which
+    /// hides the 3D HUD and its missile markers but not the flat canvas the arrows are drawn on. Under the 2D HUD the root
+    /// is inactive and the button changes nothing on screen, so neither do the arrows.
+    /// </summary>
+    private static bool HudHidden()
+    {
+        var root = SceneSingleton<PhysicalHUDRoot>.i;
+        return root != null && root.gameObject.activeSelf && !root.enabled;
     }
 
     /// <summary>
