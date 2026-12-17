@@ -15,7 +15,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.baanish.nuclearoption.missileindicators";
     public const string PluginName = "NO Missile Indicators";
-    public const string PluginVersion = "0.2.0";
+    public const string PluginVersion = "0.2.1";
 
     private ModSettings _settings = null!;
     private IncomingMissileArrows _missileArrows = null!;

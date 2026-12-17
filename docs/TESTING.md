@@ -44,4 +44,19 @@ Aanish approved the look from in-game screenshots and a before and after video o
 | Per-frame cost | Measured by an agent | A temporary timing build, six warned missiles at once at 1920x1080: Arrows 13 µs a frame; ProjectWingman 86 µs placing the plates plus 70 µs meshing them, about 0.16 ms. With no missile warned, both styles cost about 4 µs. Meshing first cost 400 µs, cut by dropping a dashed inner line and edge lines too small to see and by reading Unity's transform once per mesh. |
 | Third-person view, other resolutions | Not yet checked | The ring is a fraction of the screen height and centred on the screen. |
 
+## In-game status on Nuclear Option 0.35
+
+Checked with automated in-game runs on Nuclear Option 0.35 (Steam build 27462665), Unity 6000.3.28, BepInEx 5.4.23.4, with only this mod and Configuration Manager loaded, single-player `airborne` mission in a Multirole1 at 1920x1080 in the cockpit view, on the game's default 3D HUD, on 2026-12-17. The screenshots from these runs have not been reviewed by a person yet. The PvP rows ran in a private two-player game.
+
+| Area | Status | Evidence or remaining work |
+| --- | --- | --- |
+| Arrows on the ring | Checked by an automated run | Two missiles behind left and right each get an arrow on the ring, pointing within a degree of the game's marker, flashing red and yellow. A missile dead ahead and on screen gets none. |
+| Ring size 200 | Checked by an automated run | The two arrows sit on the left and right screen edges. |
+| Master switch and Show missile arrows | Checked by an automated run | Turning either off hides the arrows the same second; turning it back on brings both back. |
+| Outdated position | Checked by an automated run | When the game's track of a warned missile goes stale, the arrow holds still at half strength. v0.2.0 on 0.35 kept it at full strength, following the missile. |
+| ProjectWingman style | Checked by an automated run | Three missiles behind, left and ahead right give three plates on the sphere and no arrows. |
+| Outside the cockpit | Checked by an automated run | In an external camera the game hides its HUD and the arrows hide with it; back in the cockpit they return. |
+| Off in PvP | Checked by an automated run | With the other player on the opposing faction the arrows stay hidden, the log says why and F1 reads `Now: hidden, a player isn't on your side`. Allow in PvP shows them; turning it off hides them again. With the other player on your faction they show. |
+| Per-frame cost | Measured by an automated run | A temporary timing build at about 250 fps: about 4 µs a frame with no missile warned, Arrows about 17 µs with six missiles warned, ProjectWingman about 100 µs placing six plates, as on 0.34. |
+
 "Observed" means seen in game during manual testing. It doesn't mean an automated test covers it.

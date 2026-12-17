@@ -150,27 +150,23 @@ internal sealed class IncomingMissileArrows
     }
 
     /// <summary>
-    /// The position the game's HUD marker for the missile shows (<c>HUDUnitMarker.UpdatePosition</c>): the missile
-    /// itself while the marker is current, the faction's last known position once the game marks it outdated. A
-    /// warning always makes that marker (<c>ThreatList</c> through <c>CombatHUD.FlashMarker</c>), so a missile without
-    /// one is unknown.
+    /// The position the game's HUD marker for the missile shows (<c>PhysicalHUDMarkerManager</c>): the missile itself
+    /// while the faction's track of it is current, the track's last known position once it isn't. A missile the faction
+    /// has no track of gets no marker, so it is unknown. The 3D HUD reads the track directly and never updates the
+    /// flat HUD's <c>HUDUnitMarker.outdated</c>, so that flag would keep every missile live.
     /// </summary>
     private static TrackState MissileTrack(CombatHUD hud, Missile missile, out GlobalPosition position)
     {
         position = default;
-        if (!hud.TryGetMarker(missile, out var marker))
+        var hq = hud.aircraft.NetworkHQ;
+        var track = hq != null ? hq.GetTrackingData(missile.persistentID) : null;
+        if (track is null)
         {
             return TrackState.Unknown;
         }
 
-        if (!marker.outdated)
-        {
-            position = missile.GlobalPosition();
-            return TrackState.Live;
-        }
-
-        var hq = hud.aircraft.NetworkHQ;
-        return hq != null && hq.TryGetKnownPosition(missile, out position) ? TrackState.Stale : TrackState.Unknown;
+        position = track.GetPosition();
+        return track.Observed() ? TrackState.Live : TrackState.Stale;
     }
 
     /// <summary>

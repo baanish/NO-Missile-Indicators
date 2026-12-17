@@ -29,7 +29,7 @@ this mod copies your arrow settings from the old mod's settings file.
 
 Requirements
 
-- Nuclear Option 0.34.2
+- Nuclear Option 0.35
 - BepInEx 5, tested with 5.4.23.4
 - BepInEx Configuration Manager, optional, to change settings with F1
 

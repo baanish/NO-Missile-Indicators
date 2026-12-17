@@ -46,7 +46,7 @@ if ($Install) {
             version           = $version
             category          = 'preRelease'
             type              = 'plugin'
-            gameVersion       = '0.34.2'
+            gameVersion       = '0.35'
             downloadUrl       = ''
             hash              = "sha256:$hash"
             dependencies      = @()

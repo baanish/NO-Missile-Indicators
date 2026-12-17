@@ -10,7 +10,7 @@ Plugin.LateUpdate   (every frame, inside Guard)
   └─ IncomingMissileArrows.Render
        for each missile in MissileWarning.knownMissiles
          ├─ MissileTrack         where the game's HUD marker for it sits, and whether that's live
-         ├─ KnownPositions       hold the last known position once the marker goes outdated
+         ├─ KnownPositions       hold the last known position once the track goes stale
          ├─ ScreenEdge.OnScreen  skip a missile that's on screen
          └─ ScreenEdge.Pin       the point on the ring around the screen centre
 ```
@@ -23,7 +23,7 @@ Plugin.LateUpdate   (every frame, inside Guard)
 
 In the ProjectWingman style, `WingmanSphere` builds Project Wingman's 3D indicator instead and one `WingmanSphereGraphic`, parented beside the target arrow, draws every missile's plate as a single mesh. The sphere is centred 1 unit ahead of the camera with radius 0.25, scaled so its edge sits at **Ring size** on screen, and viewed from 20 degrees above, as Project Wingman's chase camera sees its sphere: a missile dead astern lands below the middle and one dead ahead above it, so the two never stack on the flight path marker. Each plate is a solid triangular prism on the sphere toward the missile, red in front and yellow behind, turned half way from the missile's direction toward the camera so a plate beside you reads instead of showing its edge; a yellow cuboid stands out of its back at each corner, square to the plate. `WingmanSphere` keeps only faces turned toward the camera and shades each from a light above and in front; the graphic draws them far to near, with a soft glow, a denser rim and a light outline on the plate's big triangle. A plate is about 60 vertices; the graphic reads its transform and the screen size once per mesh rather than per vertex, since each Unity call from a plugin costs more than the math around it. Changing the style destroys the indicators and builds the other kind on the next frame.
 
-The arrow points where the game's flashing HUD marker for that missile sits (`HUDUnitMarker.UpdatePosition`): at the missile while the marker is current, and at `FactionHQ.TryGetKnownPosition` once the game marks it `outdated`. `KnownPositions` holds that position so the arrow stops moving, and the arrow fades to half alpha, as the marker does. A missile the HUD has no marker for gets no arrow.
+The arrow points where the game's HUD marker for that missile sits (`PhysicalHUDMarkerManager`): at the missile while the player's side has seen it in the last 4 s (`TrackingInfo.Observed`), and at the track's `lastKnownPosition` after that. `KnownPositions` holds that position so the arrow stops moving, and the arrow fades to half alpha, as the marker does. A missile the player's side has no track of has no marker and gets no arrow. The flat HUD's `HUDUnitMarker.outdated` would be the obvious flag to read, but the game stops updating it under the 3D HUD, so it would keep every missile live.
 
 `ScreenEdge` takes the missile's position in camera space (X right, Y up, Z forward). A point that `OnScreen` finds in front of the camera and projecting inside the screen gets no arrow. `Pin` puts the arrow on the ray from the screen centre toward the point's X and Y, at **Ring size** percent of the screen height or at the screen edge, whichever is nearer, rotated to point along the ray. A missile dead astern gets the bottom.
 
@@ -33,13 +33,13 @@ A new scene brings a new `CombatHUD`, and destroying the old one takes the arrow
 
 ## What the mod may show
 
-The arrows tell the player nothing the game hasn't. In `Assembly-CSharp`, once `MissileWarning` moves a missile into `knownMissiles`, `ThreatList` flashes its HUD marker (`CombatHUD.FlashMarker`) and its map icon (`DynamicMap.FlagIncomingMissile`). The marker shows the missile where it is while the player's side tracks it. After 4 s without a spot, the game switches the marker to its outdated sprite at half opacity, pinned to `FactionHQ.TryGetKnownPosition` (`HUDUnitMarker.SetOutdated`).
+The arrows tell the player nothing the game hasn't. In `Assembly-CSharp`, once `MissileWarning` moves a missile into `knownMissiles`, `ThreatList` flashes its HUD marker (`CombatHUD.FlashMarker`) and its map icon (`DynamicMap.FlagIncomingMissile`). The 3D HUD's marker shows the missile where it is while the player's side tracks it. After 4 s without a spot, the game draws the marker at half opacity at the track's last known position (`PhysicalHUDMarkerManager.SetupMarkerForUnit`).
 
 | Shows | Reads | Fair because |
 | --- | --- | --- |
 | An arrow per warned missile | `MissileWarning.knownMissiles` of `CombatHUD.aircraft` | The same list that drives the game's warning |
 | A ProjectWingman plate on screen | The same position, as a direction from the camera | The game's marker already shows that missile on screen; the plate's side and size come from that direction alone |
-| Where the arrow points | The missile's `HUDUnitMarker` through `CombatHUD.TryGetMarker`: the missile while current, `TryGetKnownPosition` once `outdated` | Points where the game's own marker is, faded when the marker is |
+| Where the arrow points | The player's side's track of the missile, `FactionHQ.GetTrackingData`: the missile while `Observed`, `lastKnownPosition` after | Points where the game's own marker is, faded when the marker is |
 
 ## Off in PvP
 

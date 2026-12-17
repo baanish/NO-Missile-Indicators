@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - 2026-12-17
+
+### Fixed
+
+- Nuclear Option 0.35: an arrow for a missile whose position the game marks as outdated stays at the last known position and fades to half again. Under the new 3D HUD it had kept following the missile at full strength.
+
 ## 0.2.0 - 2026-10-11
 
 ### Changed
