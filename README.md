@@ -30,7 +30,7 @@ The arrows shipped inside Baanish UI Improvements up to 0.4.0. That mod is now [
 
 ## Requirements
 
-- Nuclear Option 0.34.2.
+- Nuclear Option 0.35.
 - BepInEx 5, tested with 5.4.23.4.
 - Optional: [BepInEx Configuration Manager](https://github.com/BepInEx/BepInEx.ConfigurationManager) to change settings in game with F1.
 
