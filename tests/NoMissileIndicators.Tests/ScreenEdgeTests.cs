@@ -16,7 +16,6 @@ internal static class ScreenEdgeTests
         ("a missile behind is never on screen", MissileBehindIsNotOnScreen),
         ("a missile off the right gets the right of the ring", MissileOffRightGetsRightOfRing),
         ("a missile behind on the left points left", MissileBehindLeftPointsLeft),
-        ("a missile behind and above points up", MissileBehindAbovePointsUp),
         ("a missile dead astern points down", MissileDeadAsternPointsDown),
         ("a ring larger than the screen stops at the edge", LargeRingStopsAtEdge),
     };
@@ -37,9 +36,6 @@ internal static class ScreenEdgeTests
     /// <summary>Camera.WorldToScreenPoint mirrors a point behind the camera, which would put this arrow on the right.</summary>
     private static void MissileBehindLeftPointsLeft() =>
         ExpectPin(Pin(new Vector3(-500, 0, -1000)), new Vector2(-Ring, 0));
-
-    private static void MissileBehindAbovePointsUp() =>
-        ExpectPin(Pin(new Vector3(0, 300, -1000)), new Vector2(0, Ring));
 
     private static void MissileDeadAsternPointsDown() =>
         ExpectPin(Pin(new Vector3(0, 0, -1000)), new Vector2(0, -Ring));

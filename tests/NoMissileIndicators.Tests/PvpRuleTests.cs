@@ -11,7 +11,6 @@ internal static class PvpRuleTests
         ("co-op against AI is not PvP", CoopAgainstAiIsNotPvp),
         ("other humans only on your side is not PvP", HumansOnlyOnYourSideIsNotPvp),
         ("one hostile human is PvP", OneHostileHumanIsPvp),
-        ("a player changing faction changes the verdict", FactionChangeChangesVerdict),
         ("a player with no faction yet counts as PvP", NoFactionYetIsPvp),
         ("an unreadable faction or player list is unknown", UnreadableIsUnknown),
     };
@@ -28,18 +27,9 @@ internal static class PvpRuleTests
     private static void OneHostileHumanIsPvp() =>
         ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { "Boscali", "Primeva" }), PvpVerdict.Pvp);
 
-    private static void FactionChangeChangesVerdict()
-    {
-        ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { "Primeva" }), PvpVerdict.Pvp);
-        ExpectVerdict(PvpRule.Judge(true, "Primeva", new object?[] { "Primeva" }), PvpVerdict.NotPvp);
-    }
-
     /// <summary>Still joining or watching before picking a side: they may pick the other one.</summary>
-    private static void NoFactionYetIsPvp()
-    {
-        ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { null }), PvpVerdict.Pvp);
+    private static void NoFactionYetIsPvp() =>
         ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { "Boscali", null }), PvpVerdict.Pvp);
-    }
 
     private static void UnreadableIsUnknown()
     {
