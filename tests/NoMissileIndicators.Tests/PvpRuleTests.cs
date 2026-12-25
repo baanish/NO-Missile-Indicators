@@ -24,12 +24,18 @@ internal static class PvpRuleTests
     private static void HumansOnlyOnYourSideIsNotPvp() =>
         ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { "Boscali", "Boscali" }), PvpVerdict.NotPvp);
 
-    private static void OneHostileHumanIsPvp() =>
+    private static void OneHostileHumanIsPvp()
+    {
+        ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { "Primeva" }), PvpVerdict.Pvp);
         ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { "Boscali", "Primeva" }), PvpVerdict.Pvp);
+    }
 
     /// <summary>Still joining or watching before picking a side: they may pick the other one.</summary>
-    private static void NoFactionYetIsPvp() =>
+    private static void NoFactionYetIsPvp()
+    {
+        ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { null }), PvpVerdict.Pvp);
         ExpectVerdict(PvpRule.Judge(true, "Boscali", new object?[] { "Boscali", null }), PvpVerdict.Pvp);
+    }
 
     private static void UnreadableIsUnknown()
     {
